@@ -92,6 +92,21 @@ args = []
 - **Contexto:** se compone de lo general a lo específico: global → ancestros → bot.
 - **`provider` / `model`:** flag de la CLI → `mob.toml` más cercano → raíz → `claude` por defecto.
 
+### Proyectos de trabajo
+
+```bash
+mob project add trabajo/DUCE/BE --existing ~/repos/Fixy-be          # importar un repo existente
+mob project add trabajo/CLANK/API --greenfield ~/repos/clank-api    # crear desde cero (git init)
+mob project list
+mob project flow trabajo/DUCE/BE                                     # entrada para herdr-flow
+mob project arm trabajo/DUCE/BE --worktrees 2 --branch feat/login --dry-run
+```
+
+- `add` crea el bot bajo `trabajo/` (no pisa un `index.md` existente) y agrega una sección `[project]` a su `mob.toml`: `kind`, `repo`, `flow_key` (por defecto, el nombre del repo), `base_branch` (`main`) y `workers` (`dev, qa, tst`).
+- **Equipo de workers:** el primer rol es el `worker` desarrollador de herdr-flow; el resto son `gates`. Cada gate debe existir en `gate_profiles` de `~/.config/herdr/flow.json` (por ejemplo, `--workers dev,qa,review`).
+- **MOB no edita `flow.json`:** `project flow` imprime la entrada para que la revises y la agregues (junto con su layout en `layouts.json`).
+- `arm` ejecuta `herdr-flow arm` una vez por worktree; con `--worktrees N` cada uno usa su propia rama `<branch>-<n>`, porque git no permite la misma rama en dos worktrees.
+
 ### Mensajería entre bots
 
 ```bash

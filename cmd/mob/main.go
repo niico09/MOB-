@@ -7,7 +7,7 @@ import (
 	"os/signal"
 
 	"mob/internal/cli"
-	"mob/internal/provider"
+	"mob/internal/process"
 )
 
 func main() {
@@ -17,7 +17,7 @@ func main() {
 		Stdout: os.Stdout,
 		Stderr: os.Stderr,
 		Getenv: os.Getenv,
-		Runner: provider.ExecRunner{},
+		Runner: process.ExecRunner{},
 	}
 	code := app.Run(ctx, os.Args[1:])
 	stop()

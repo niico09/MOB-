@@ -14,7 +14,7 @@ import (
 	"strings"
 
 	"mob/internal/bot"
-	"mob/internal/provider"
+	"mob/internal/process"
 )
 
 // errUsage marks invocation errors that exit with status 2.
@@ -26,7 +26,7 @@ type App struct {
 	Stdout io.Writer
 	Stderr io.Writer
 	Getenv func(string) string
-	Runner provider.Runner
+	Runner process.Runner
 }
 
 type command struct {
@@ -41,6 +41,9 @@ var commands = map[string]command{
 	"chat":    {"chat <bot> [message] [--provider p] [--model m] [--no-global]\n                                            talk to a bot (REPL without message)", runChat},
 	"send":    {"send <from> <to> <message> [--intent i] [--trace id]\n                                            message another bot and print its reply", runSend},
 	"log":     {"log [--trace id] [--bot path] [--json]     show the bot message trace (.mob/bus.jsonl)", runLog},
+	"project": {"project add <trabajo/bot> (--existing <repo> | --greenfield <repo>) [--key k] [--base b] [--workers dev,qa,tst]\n" +
+		"  project list | flow <bot> | arm <bot> [--worktrees n] [--branch b] [--dry-run]\n" +
+		"                                            manage work projects and their herdr-flow team", runProject},
 }
 
 func usage() string {

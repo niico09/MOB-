@@ -306,3 +306,58 @@ func TestSendUsage(t *testing.T) {
 		t.Fatalf("code=%d stderr=%q", code, errOut)
 	}
 }
+
+func TestProjectAddFlowAndArm(t *testing.T) {
+	root := t.TempDir()
+	repo := filepath.Join(t.TempDir(), "new-api")
+	r := &fakeRunner{}
+	h := harness{env: map[string]string{"MOB_GLOBAL_DIR": t.TempDir()}, runner: r}
+
+	code, out, errOut := h.run("project", "add", "--root", root, "trabajo/CLANK/API", "--greenfield", repo, "--workers", "dev, qa")
+	if code != 0 {
+		t.Fatalf("add: exit %d: %s", code, errOut)
+	}
+	if !strings.Contains(out, "added greenfield project trabajo/CLANK/API") || r.cmds[0].Name != "git" {
+		t.Fatalf("add: out=%q cmds=%#v", out, r.cmds)
+	}
+
+	code, out, _ = h.run("project", "list", "--root", root)
+	if code != 0 || !strings.Contains(out, "trabajo/CLANK/API") || !strings.Contains(out, "new-api") {
+		t.Fatalf("list: %q", out)
+	}
+
+	code, out, _ = h.run("project", "flow", "--root", root, "trabajo/CLANK/API")
+	var flow struct {
+		Repos map[string]struct {
+			Worker string            `json:"worker"`
+			Gates  map[string]string `json:"gates"`
+		} `json:"repos"`
+	}
+	if code != 0 || json.Unmarshal([]byte(out), &flow) != nil || flow.Repos["new-api"].Gates["qa"] != "new-api-qa" {
+		t.Fatalf("flow: code=%d out=%q", code, out)
+	}
+
+	r.cmds = nil
+	code, _, errOut = h.run("project", "arm", "--root", root, "trabajo/CLANK/API", "--worktrees", "2", "--branch", "feat/x", "--dry-run")
+	if code != 0 || len(r.cmds) != 2 || r.cmds[1].Args[1] != "new-api@feat/x-2" || !strings.Contains(errOut, "$ herdr-flow arm") {
+		t.Fatalf("arm: code=%d cmds=%#v stderr=%q", code, r.cmds, errOut)
+	}
+}
+
+func TestProjectErrors(t *testing.T) {
+	root := t.TempDir()
+	h := harness{env: map[string]string{"MOB_GLOBAL_DIR": t.TempDir()}}
+	for _, args := range [][]string{
+		{"project"},
+		{"project", "bogus"},
+		{"project", "add", "--root", root, "trabajo/X"},
+		{"project", "add", "--root", root, "trabajo/X", "--existing", "/a", "--greenfield", "/b"},
+	} {
+		if code, _, errOut := h.run(args...); code != 2 || !strings.Contains(errOut, "usage: mob") {
+			t.Errorf("%v: code=%d stderr=%q", args, code, errOut)
+		}
+	}
+	if code, _, errOut := h.run("project", "flow", "--root", root, "trabajo/NOPE"); code != 1 || !strings.Contains(errOut, "not a project") {
+		t.Errorf("flow unknown: code=%d stderr=%q", code, errOut)
+	}
+}
