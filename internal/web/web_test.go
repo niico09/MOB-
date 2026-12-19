@@ -33,6 +33,9 @@ type fakeRunner struct {
 	providerResults []runResult
 	armOutput       string
 	armErr          error
+	hold            chan struct{}
+	started         chan struct{}
+	startOnce       sync.Once
 }
 
 func (f *fakeRunner) Run(_ context.Context, c process.Command) (string, error) {
@@ -41,6 +44,12 @@ func (f *fakeRunner) Run(_ context.Context, c process.Command) (string, error) {
 	f.calls = append(f.calls, c)
 	switch c.Name {
 	case "claude", "codex", "opencode":
+		if f.started != nil {
+			f.startOnce.Do(func() { close(f.started) })
+		}
+		if f.hold != nil {
+			<-f.hold
+		}
 		if len(f.providerResults) == 0 {
 			return "ok", nil
 		}
@@ -615,6 +624,62 @@ func TestProjectAddRejectsMissingRepo(t *testing.T) {
 	body := callJSON(t, h, http.MethodPost, "/api/projects", map[string]any{"bot": "trabajo/OTRO", "kind": "existing", "repo": "  "}, http.StatusBadRequest)
 	if !strings.Contains(string(body), "repo is required") {
 		t.Fatalf("missing repo error = %s", body)
+	}
+}
+
+func TestServeRejectsNonLoopbackAddress(t *testing.T) {
+	f := newFixture(t, true)
+	err := web.Serve(context.Background(), f.deps(), "0.0.0.0:0", io.Discard)
+	if err == nil || !strings.Contains(err.Error(), "loopback") {
+		t.Fatalf("Serve(0.0.0.0) error = %v, want loopback error", err)
+	}
+}
+
+func TestArmRejectsUnknownJSONFields(t *testing.T) {
+	f := newFixture(t, true)
+	f.runner.armOutput = "should not run"
+	h := newHandler(t, f)
+	body := callJSON(t, h, http.MethodPost, "/api/arm", map[string]any{"bot": "trabajo/DUCE/BE", "worktrees": 1, "dry": true}, http.StatusBadRequest)
+	if !strings.Contains(string(body), "invalid JSON body") {
+		t.Fatalf("unknown field error = %s", body)
+	}
+}
+
+func TestMessageSendDoesNotBlockLogReads(t *testing.T) {
+	f := newFixture(t, true)
+	f.runner.hold = make(chan struct{})
+	f.runner.started = make(chan struct{})
+	h := newHandler(t, f)
+	sent := make(chan int, 1)
+	go func() {
+		sent <- perform(t, h, http.MethodPost, "/api/messages", []byte(`{"from":"personales/familia","to":"personales/familia","message":"hola"}`)).Code
+	}()
+	select {
+	case <-f.runner.started:
+	case <-time.After(2 * time.Second):
+		t.Fatal("delivery did not start")
+	}
+	read := make(chan int, 1)
+	go func() {
+		read <- perform(t, h, http.MethodGet, "/api/overview", nil).Code
+	}()
+	select {
+	case code := <-read:
+		if code != http.StatusOK {
+			t.Fatalf("overview during send: status = %d", code)
+		}
+	case <-time.After(2 * time.Second):
+		close(f.runner.hold)
+		t.Fatal("overview blocked while a message delivery was in flight")
+	}
+	close(f.runner.hold)
+	select {
+	case code := <-sent:
+		if code != http.StatusOK {
+			t.Fatalf("send status = %d", code)
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("send did not finish after releasing the provider")
 	}
 }
 

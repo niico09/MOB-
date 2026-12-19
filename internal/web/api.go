@@ -58,9 +58,7 @@ func (s *server) handleOverview(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusInternalServerError, err.Error())
 		return
 	}
-	s.busMu.Lock()
 	messages, err := s.log.Read(bus.Filter{})
-	s.busMu.Unlock()
 	if err != nil {
 		writeError(w, http.StatusInternalServerError, err.Error())
 		return

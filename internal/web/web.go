@@ -49,7 +49,7 @@ type server struct {
 
 	sessionsMu sync.Mutex
 	sessions   map[sessionKey]*sessionEntry
-	busMu      sync.Mutex
+	sendMu     sync.Mutex
 }
 
 // Handler builds the local UI handler. Root is made absolute once so every
@@ -159,7 +159,11 @@ func (s *server) handleStatic(w http.ResponseWriter, r *http.Request) {
 }
 
 // Serve listens on addr, prints its URL once, and serves until ctx is done.
+// Only loopback addresses are accepted so the console stays local.
 func Serve(ctx context.Context, d Deps, addr string, out io.Writer) error {
+	if !loopbackHost(addr) {
+		return fmt.Errorf("web: listen address %q must be loopback", addr)
+	}
 	h, err := Handler(d)
 	if err != nil {
 		return err
@@ -241,6 +245,7 @@ func decodeBody(w http.ResponseWriter, r *http.Request, dst any) error {
 	}
 	r.Body = http.MaxBytesReader(w, r.Body, maxRequestBody)
 	decoder := json.NewDecoder(r.Body)
+	decoder.DisallowUnknownFields()
 	if err := decoder.Decode(dst); err != nil {
 		return errors.New("invalid JSON body")
 	}

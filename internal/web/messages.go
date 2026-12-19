@@ -53,9 +53,7 @@ func (s *server) handleMessageLog(w http.ResponseWriter, r *http.Request) {
 	if botPath := r.URL.Query().Get("bot"); botPath != "" {
 		filter.Bot = cleanBotPath(botPath)
 	}
-	s.busMu.Lock()
 	messages, err := s.log.Read(filter)
-	s.busMu.Unlock()
 	if err != nil {
 		writeError(w, http.StatusInternalServerError, err.Error())
 		return
@@ -116,11 +114,12 @@ func (s *server) handleMessageSend(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Serialize sends with log reads so a response never observes a partial
-	// JSONL append. The pre-send count also distinguishes a new failed or
-	// denied envelope from older entries when callers reuse a trace ID.
-	s.busMu.Lock()
-	defer s.busMu.Unlock()
+	// Serialize sends so two deliveries never interleave; log reads keep
+	// working while a send waits on the receiver's provider CLI. The pre-send
+	// count also distinguishes a new failed or denied envelope from older
+	// entries when callers reuse a trace ID.
+	s.sendMu.Lock()
+	defer s.sendMu.Unlock()
 	before, err := s.log.Read(bus.Filter{TraceID: trace})
 	if err != nil {
 		writeError(w, http.StatusInternalServerError, err.Error())
