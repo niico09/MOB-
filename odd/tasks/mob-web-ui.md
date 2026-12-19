@@ -1,0 +1,19 @@
+# MOB web UI
+Objective: build the real local web UI of MOB from the approved OpenDesign prototype, served by `mob web` and backed by the real packages.
+Branch: feat/mob-web-ui · Delivery: ask-on-risk · Test runner: `go test ./...`
+
+## Specs
+- S1. "perfecto, ahora arma la UI real del proyecto" — after the approved prototype (OpenDesign project `mob-interfaz-plataforma-bots`, entry `mob-console.html`, files `mob-console.{html,css,js}` + `mob-data.js`): the real UI keeps the prototype's views and visual language.
+- S2. Real data only, no mock/demo data in the UI: bot tree and resolver (context layers, skills, MCP, inherit_global / --no-global simulation, provider/model, allow_from), chat through the provider CLIs, bus log and send, work projects (list/add/flow/arm with worktrees count + branch), global scope.
+- S3. New CLI command `mob web [--root dir] [--addr host:port]` (default `127.0.0.1:7788`), local-only, prints the URL; existing commands and the terminal UI stay unchanged.
+- S4. Approved visual system preserved: neutral near-black ramp, single ochre accent, collapsible sidebar tree, chat bubbles, soft radii, motion, reduced motion, a11y. API contract: `odd/tasks/mob-web-ui-api.md`.
+
+## Tasks
+- T1 [S2,S3,S4] backend — `internal/web` (HTTP server, JSON API, embedded static) + `mob web` command + tests — done, commit ffe5f0e (go test ./... green, go vet clean)
+- T2 [S1,S4] frontend — `internal/web/static/{index.html,app.css,app.js}` adapted from the approved prototype to the real API — done, commit 7b48257 (node --check; mock-free; browser smoke OK)
+- T3 [S1,S2,S3] docs + verification — README `mob web` section, real-root browser smoke, `go test ./...` — done, commit ffe5f0e (README) + this doc commit (smoke evidence in L2)
+
+## Log
+- L1 (2026-12-19) "perfecto, ahora arma la UI real del proyecto" — the approved OpenDesign prototype becomes the real MOB web UI.
+- L2 (2026-12-19) T1+T2 done via two parallel writers (Gentle AI worker): backend `internal/web` (web.go, api.go, chat.go, messages.go, projects.go + 11 httptest tests) and `mob web [--root] [--addr 127.0.0.1:7788]` (cli/web.go, cli.go usage, Tree.Shared accessor); frontend `internal/web/static` (index.html, app.css, app.js) real-API client with no mock data. Parent fixes during verification: sidebar hides family-root rows (`personales`, `trabajo`) so sections are not duplicated as leaves and counts/selection use real bots; Workers gates read `flow.gates` as a map (qa→profile, tst→profile) instead of an array. Verification evidence: `node --check app.js`, `go test ./...` all packages ok (39 tests in touched pkgs, web 11), `go vet ./...` clean, `gofmt` clean, binary builds. Real-root browser smoke (/tmp fixture: personales/familia + ingresos, trabajo/DUCE/BE via real `mob project add --existing`, global dir, shared skill, bus.jsonl): tree Personales 2 / Trabajo 2, Resolver paper layers + skills ledger + `Simular --no-global` removes the global layer, Workers tab shows real project config + Equipo herdr-flow worker/gates + Flow entry JSON + Planear (dry-run) runs herdr-flow (real error surfaced for unknown repo), Mensajes threads t-1 (denied) / t-2 (delivered+reply) with lanes and frontera, Alcance global, Nuevo proyecto creates `trabajo/atlas` end-to-end (POST /api/projects) and selects it; no console errors. Slice boundary: 2 feature commits (7b48257 frontend 1 file trio, ffe5f0e backend+CLI+README) = ~3605 authored lines because the approved prototype CSS/JS is ported whole — publish as chained review changes (UI port vs backend) when opening a PR; nothing pushed.
+- L3 (2026-12-19) Not done / known limits: editing mob.toml from the UI (inherit_global write, allow_from) stays read-only; real provider CLI chat not exercised in the browser smoke (unit tests use a fake Runner); narrow-width visual check pending.
