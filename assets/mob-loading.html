@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cargando MOB…</title>
+<link rel="icon" href="mob-icon.svg" type="image/svg+xml">
+<style>
+  :root {
+    --bg: oklch(15% 0.008 255);
+    --surface: oklch(19% 0.01 255);
+    --fg: oklch(94% 0.005 255);
+    --muted: oklch(68% 0.01 255);
+    --border: oklch(28% 0.012 255);
+    --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-mono);
+    display: grid;
+    grid-template-rows: 1fr auto;
+  }
+  .loader {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 28px;
+    padding: 24px;
+  }
+  .loader img { width: 120px; height: 120px; display: block; }
+  .status { text-align: center; }
+  .status h1 { font-size: 16px; font-weight: 600; letter-spacing: 0.02em; margin: 0 0 8px; }
+  .status p { font-size: 13px; color: var(--muted); margin: 0; }
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 16px 24px;
+    font-size: 12px;
+    color: var(--muted);
+    text-align: center;
+  }
+  footer code { color: var(--fg); }
+</style>
+</head>
+<body>
+  <main class="loader" role="status" aria-live="polite" data-od-id="loading-screen">
+    <img src="mob-loading.svg" width="120" height="120" alt="" data-od-id="loading-icon">
+    <div class="status">
+      <h1 data-od-id="loading-title">Cargando MOB…</h1>
+      <p data-od-id="loading-subtitle">Coordinando tus bots personales y de trabajo</p>
+    </div>
+  </main>
+  <footer data-od-id="reduced-motion-note">
+    Con <code>prefers-reduced-motion: reduce</code> el icono queda estático (idéntico a mob-icon.svg) y el texto sigue indicando la carga.
+  </footer>
+</body>
+</html>

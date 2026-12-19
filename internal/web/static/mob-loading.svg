@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-labelledby="mob-loading-title mob-loading-desc">
+  <title id="mob-loading-title">MOB — loading</title>
+  <desc id="mob-loading-desc">Animated MOB icon for loading screens. A light signal runs along the warm personal branch of the M into the white orchestrator hub, then along the cool work branch; each bot blinks as the signal passes it and the hub pulses as it receives each signal. 3 second seamless loop. With reduced motion the icon stays static.</desc>
+
+  <style>
+    /* One 3 s cycle: warm signal 2–42 %, cool signal 52–92 %. */
+    .sig, .halo, .hub, .eyes, .core {
+      animation-duration: 3s;
+      animation-iteration-count: infinite;
+      animation-timing-function: cubic-bezier(.45, 0, .55, 1);
+    }
+
+    /* Signals: each branch path is 396 units long (216 stem + 180 diagonal). A 48-unit dash is parked fully off-path, round caps included, before the start (offset 60) and past the end (offset -408), so the static/reduced-motion state shows no signal. */
+    .sig { fill: none; stroke-width: 20; stroke-linecap: round; stroke-dasharray: 48 520; stroke-dashoffset: 60; }
+    .sig-warm { stroke: #FFE1CC; animation-name: sig-warm; }
+    .sig-cool { stroke: #D6EEFF; animation-name: sig-cool; }
+    @keyframes sig-warm { 0%, 2% { stroke-dashoffset: 60; } 42%, 100% { stroke-dashoffset: -408; } }
+    @keyframes sig-cool { 0%, 52% { stroke-dashoffset: 60; } 92%, 100% { stroke-dashoffset: -408; } }
+
+    /* Hub: gentle breath on each arrival. */
+    .hub { transform-box: view-box; transform-origin: 256px 292px; animation-name: hub; }
+    @keyframes hub {
+      0%, 30%, 50%, 80%, 100% { transform: scale(1); }
+      40%, 90% { transform: scale(1.07); }
+    }
+
+    /* Hub port lights up in the colour of the incoming domain. */
+    .core { fill: #15181D; animation-name: core; animation-timing-function: ease-in-out; }
+    @keyframes core {
+      0%, 34%, 54%, 84%, 100% { fill: #15181D; }
+      40% { fill: #FF8A3D; }
+      90% { fill: #3FA9F5; }
+    }
+
+    /* Arrival ripple. */
+    .halo { fill: none; stroke-width: 6; opacity: 0; transform-box: view-box; transform-origin: 256px 292px; animation-timing-function: ease-out; }
+    .halo-warm { stroke: #FF8A3D; animation-name: halo-warm; }
+    .halo-cool { stroke: #3FA9F5; animation-name: halo-cool; }
+    @keyframes halo-warm {
+      0%, 38% { opacity: 0; transform: scale(1); }
+      40% { opacity: .6; transform: scale(1); }
+      62%, 100% { opacity: 0; transform: scale(1.55); }
+    }
+    @keyframes halo-cool {
+      0%, 88% { opacity: 0; transform: scale(1); }
+      90% { opacity: .6; transform: scale(1); }
+      100% { opacity: 0; transform: scale(1.55); }
+    }
+
+    /* Bot blink as the signal leaves or passes each head. Negative delays set each bot's moment in the cycle. */
+    .eyes { transform-box: fill-box; transform-origin: center; animation-name: blink; animation-timing-function: ease-in-out; }
+    .eyes-bl { animation-delay: 0s; }      /* 0 %  */
+    .eyes-tl { animation-delay: -2.34s; }  /* 22 % */
+    .eyes-br { animation-delay: -1.5s; }   /* 50 % */
+    .eyes-tr { animation-delay: -.84s; }   /* 72 % */
+    @keyframes blink {
+      0%, 6%, 100% { transform: scaleY(1); }
+      3% { transform: scaleY(.15); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .sig, .halo, .hub, .eyes, .core { animation: none; }
+    }
+  </style>
+
+  <!-- App tile -->
+  <rect width="512" height="512" rx="112" fill="#15181D"/>
+  <rect x="4" y="4" width="504" height="504" rx="108" fill="none" stroke="#2B313A" stroke-width="8"/>
+
+  <!-- Branch connectors -->
+  <path d="M148 364 V148 L256 292" fill="none" stroke="#FF8A3D" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M256 292 L364 148 V364" fill="none" stroke="#3FA9F5" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Signals: from each branch's lower bot, through its upper bot, into the hub -->
+  <path class="sig sig-warm" d="M148 364 V148 L256 292" stroke-linejoin="round"/>
+  <path class="sig sig-cool" d="M364 364 V148 L256 292" stroke-linejoin="round"/>
+
+  <!-- Personal bots (warm) -->
+  <rect x="100" y="106" width="96" height="84" rx="28" fill="#FF8A3D"/>
+  <rect x="100" y="322" width="96" height="84" rx="28" fill="#FF8A3D"/>
+  <g class="eyes eyes-tl" fill="#15181D">
+    <rect x="125" y="134" width="16" height="28" rx="8"/>
+    <rect x="155" y="134" width="16" height="28" rx="8"/>
+  </g>
+  <g class="eyes eyes-bl" fill="#15181D">
+    <rect x="125" y="350" width="16" height="28" rx="8"/>
+    <rect x="155" y="350" width="16" height="28" rx="8"/>
+  </g>
+
+  <!-- Work bots (cool) -->
+  <rect x="316" y="106" width="96" height="84" rx="28" fill="#3FA9F5"/>
+  <rect x="316" y="322" width="96" height="84" rx="28" fill="#3FA9F5"/>
+  <g class="eyes eyes-tr" fill="#15181D">
+    <rect x="341" y="134" width="16" height="28" rx="8"/>
+    <rect x="371" y="134" width="16" height="28" rx="8"/>
+  </g>
+  <g class="eyes eyes-br" fill="#15181D">
+    <rect x="341" y="350" width="16" height="28" rx="8"/>
+    <rect x="371" y="350" width="16" height="28" rx="8"/>
+  </g>
+
+  <!-- Arrival ripples -->
+  <circle class="halo halo-warm" cx="256" cy="292" r="50"/>
+  <circle class="halo halo-cool" cx="256" cy="292" r="50"/>
+
+  <!-- Orchestrator hub -->
+  <g class="hub">
+    <circle cx="256" cy="292" r="54" fill="#15181D"/>
+    <circle cx="256" cy="292" r="44" fill="#F2F4F7"/>
+    <circle class="core" cx="256" cy="292" r="14"/>
+  </g>
+</svg>

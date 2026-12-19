@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MOB — My Own Bots</title>
+<link rel="icon" href="/static/mob-icon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#15181D">
 <link rel="stylesheet" href="/static/app.css">
 </head>
 <body>
@@ -37,7 +39,7 @@
 <div class="app" id="app">
   <aside class="sidebar" id="sidebar" aria-label="Navegación de MOB" data-od-id="sidebar">
     <div class="brand" data-od-id="brand">
-      <svg class="brand-glyph" viewBox="0 0 28 28" aria-hidden="true"><rect class="rail" x="4" y="3" width="6" height="22" rx="2"/><rect class="rail" x="18" y="3" width="6" height="22" rx="2"/><rect class="patch" x="10" y="11" width="8" height="6"/></svg>
+      <img class="brand-glyph" src="/static/mob-icon.svg" width="28" height="28" alt="">
       <div class="brand-word">
         <div class="brand-name">MOB</div>
         <div class="brand-sub">My Own Bots</div>
@@ -68,7 +70,7 @@
       <span class="host-pill" title="API local de MOB en esta PC" data-od-id="host-status">Local · API MOB</span>
     </header>
     <div class="tabs" id="tabs" role="tablist" aria-label="Vistas del bot"></div>
-    <section class="view" id="view" tabindex="-1" aria-live="polite"><div class="view-inner"><p class="note">Conectando con la API local de MOB…</p></div></section>
+    <section class="view" id="view" tabindex="-1" aria-live="polite"><div class="view-inner"><div class="loading-state" role="status"><img class="loading-icon" src="/static/mob-loading.svg" width="48" height="48" alt=""><span>Conectando con la API local de MOB…</span></div></div></section>
   </main>
 </div>
 <div id="layer"></div>

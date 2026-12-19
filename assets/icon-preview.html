@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MOB — icon preview</title>
+<link rel="icon" href="mob-icon.svg" type="image/svg+xml">
+<style>
+  :root {
+    --bg: oklch(97% 0.004 250);
+    --surface: oklch(100% 0 0);
+    --fg: oklch(22% 0.012 255);
+    --muted: oklch(50% 0.012 255);
+    --border: oklch(90% 0.006 255);
+    --accent: oklch(72% 0.18 50);
+    --dark-bg: oklch(16% 0.01 255);
+    --dark-surface: oklch(21% 0.012 255);
+    --dark-fg: oklch(94% 0.005 255);
+    --dark-muted: oklch(70% 0.01 255);
+    --dark-border: oklch(30% 0.012 255);
+    --font-display: "JetBrains Mono", "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    --font-body: system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font-body); }
+  header { padding: 48px 48px 24px; display: flex; align-items: center; gap: 20px; }
+  header img { width: 56px; height: 56px; }
+  h1 { font-family: var(--font-display); font-size: 28px; letter-spacing: -0.01em; margin: 0; }
+  header p { margin: 4px 0 0; color: var(--muted); font-size: 15px; }
+  .panel { padding: 40px 48px; border-top: 1px solid var(--border); background: var(--surface); }
+  .panel.dark { background: var(--dark-bg); color: var(--dark-fg); border-color: var(--dark-border); }
+  .panel h2 { font-family: var(--font-display); font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.12em; margin: 0 0 28px; color: var(--muted); }
+  .panel.dark h2 { color: var(--dark-muted); }
+  .row { display: flex; align-items: flex-end; gap: 40px; flex-wrap: wrap; }
+  figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  figcaption { font-family: var(--font-display); font-size: 12px; color: var(--muted); }
+  .dark figcaption { color: var(--dark-muted); }
+  .hero { width: 512px; height: 512px; max-width: 100%; height: auto; aspect-ratio: 1; }
+  .mono { color: var(--fg); }
+  .dark .mono { color: var(--dark-fg); }
+  .mono svg { display: block; }
+  @media (max-width: 640px) { header, .panel { padding-left: 20px; padding-right: 20px; } .row { gap: 24px; } }
+</style>
+</head>
+<body>
+  <header data-od-id="preview-header">
+    <img src="mob-icon.svg" alt="" width="56" height="56">
+    <div>
+      <h1 data-od-id="preview-title">MOB — My Own Bots</h1>
+      <p>Personal (warm) and work (cool) bot pods, coordinated by one local hub · 512 / 128 / 64 / 32 / 16 px</p>
+    </div>
+  </header>
+
+  <section class="panel" data-od-id="panel-light">
+    <h2>On light</h2>
+    <div class="row">
+      <figure><img class="hero" src="mob-icon.svg" width="512" height="512" alt="MOB app icon at 512 px"><figcaption>512</figcaption></figure>
+      <figure><img src="mob-icon.svg" width="128" height="128" alt="MOB app icon at 128 px"><figcaption>128</figcaption></figure>
+      <figure><img src="mob-icon.svg" width="64" height="64" alt="MOB app icon at 64 px"><figcaption>64</figcaption></figure>
+      <figure><img src="mob-icon.svg" width="32" height="32" alt="MOB app icon at 32 px"><figcaption>32</figcaption></figure>
+      <figure><img src="mob-icon.svg" width="16" height="16" alt="MOB app icon at 16 px"><figcaption>16</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="panel dark" data-od-id="panel-dark">
+    <h2>On dark</h2>
+    <div class="row">
+      <figure><img class="hero" src="mob-icon.svg" width="512" height="512" alt="MOB app icon at 512 px"><figcaption>512</figcaption></figure>
+      <figure><img src="mob-icon.svg" width="128" height="128" alt="MOB app icon at 128 px"><figcaption>128</figcaption></figure>
+      <figure><img src="mob-icon.svg" width="64" height="64" alt="MOB app icon at 64 px"><figcaption>64</figcaption></figure>
+      <figure><img src="mob-icon.svg" width="32" height="32" alt="MOB app icon at 32 px"><figcaption>32</figcaption></figure>
+      <figure><img src="mob-icon.svg" width="16" height="16" alt="MOB app icon at 16 px"><figcaption>16</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="panel" data-od-id="panel-mono">
+    <h2>Monochrome · mob-icon-mono.svg — personal = solid heads, work = outlined heads</h2>
+    <div class="row">
+      <figure><img src="mob-icon-mono.svg" width="128" height="128" alt="MOB monochrome mark at 128 px"><figcaption>128</figcaption></figure>
+      <figure><img src="mob-icon-mono.svg" width="32" height="32" alt="MOB monochrome mark at 32 px"><figcaption>32</figcaption></figure>
+      <figure><img src="mob-icon-mono.svg" width="16" height="16" alt="MOB monochrome mark at 16 px"><figcaption>16</figcaption></figure>
+      <figure style="background:var(--dark-bg);padding:16px;border-radius:12px;filter:none">
+        <img src="mob-icon-mono.svg" width="96" height="96" alt="MOB monochrome mark inverted on dark" style="filter:invert(1)">
+      </figure>
+    </div>
+  </section>
+</body>
+</html>

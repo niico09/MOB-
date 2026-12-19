@@ -290,7 +290,7 @@
   }
 
   function loadingState(label) {
-    return `<div class="loading-state" role="status"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span>${esc(label)}</span></div>`;
+    return `<div class="loading-state" role="status"><img class="loading-icon" src="/static/mob-loading.svg" width="48" height="48" alt=""><span>${esc(label)}</span></div>`;
   }
 
   function errorState(message, action = 'retry-overview') {

@@ -1,5 +1,7 @@
 # MOB — My Own Bots
 
+<p align="center"><img src="assets/mob-icon.svg" width="96" height="96" alt="Icono de MOB"></p>
+
 > Plataforma local de bots estilo Grok Bot corriendo en tu propia PC, impulsada con tus credenciales de **OpenCode Go**, **Claude** y **GPT**.
 
 ## Visión
@@ -115,6 +117,7 @@ Sirve una consola local (bind a `127.0.0.1`) con HTML, CSS y JS embebidos en el 
 - **Mensajes entre bots:** lee `.mob/bus.jsonl`, agrupa por trace y envía mensajes entre bots (el receptor responde con su propio proveedor).
 - **Alcance global:** `~/.config/mob` (`index.md` y skills), skills compartidas y proveedores disponibles en `PATH`.
 - **Nuevo proyecto:** alta equivalente a `mob project add` (existente o greenfield, repo, flow key, rama base y workers).
+- **Marca y carga:** favicon y marca de la barra lateral con `internal/web/static/mob-icon.svg`; los estados de carga usan `internal/web/static/mob-loading.svg` (animación de 3 s con fallback estático para `prefers-reduced-motion`). Los SVG originales y sus previews viven en `assets/`.
 
 ### Proyectos de trabajo
 
@@ -166,6 +169,6 @@ go test ./...
 
 ## Preguntas abiertas / Próximos pasos
 
-- **Diseño de interfaz (UI):** `mob ui` (terminal) y `mob web` (consola local con arm de worktrees en paralelo desde el panel de workers); pendiente: editar `mob.toml` desde la UI y listar worktrees existentes.
+- **Interfaces (UI):** `mob ui` (terminal) y `mob web` (consola local con arm de worktrees en paralelo desde el panel de workers) ya están implementadas, con icono, favicon y loader animado; pendiente: editar `mob.toml` desde la UI y listar worktrees existentes.
 - **Protocolo de mensajería entre bots:** formato de mensajes, permisos entre familias (`personales` ↔ `trabajo`) y trazabilidad.
 - **Resolución de contexto y skills:** orden de precedencia entre `index.md` locales, skills del proyecto y preferencias globales opcionales.

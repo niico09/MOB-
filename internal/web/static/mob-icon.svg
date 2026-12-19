@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-labelledby="mob-title mob-desc">
+  <title id="mob-title">MOB — My Own Bots</title>
+  <desc id="mob-desc">Monogram M on a graphite tile. Its four end nodes are bot heads, rounded squares with two dark pill eyes: warm heads on the left branch are personal bots, cool heads on the right are work bots. Both branches converge on a round white orchestrator hub.</desc>
+
+  <!-- App tile -->
+  <rect width="512" height="512" rx="112" fill="#15181D"/>
+  <rect x="4" y="4" width="504" height="504" rx="108" fill="none" stroke="#2B313A" stroke-width="8"/>
+
+  <!-- Branch connectors -->
+  <path d="M148 364 V148 L256 292" fill="none" stroke="#FF8A3D" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M256 292 L364 148 V364" fill="none" stroke="#3FA9F5" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Personal bots (warm) -->
+  <g>
+    <rect x="100" y="106" width="96" height="84" rx="28" fill="#FF8A3D"/>
+    <rect x="125" y="134" width="16" height="28" rx="8" fill="#15181D"/>
+    <rect x="155" y="134" width="16" height="28" rx="8" fill="#15181D"/>
+    <rect x="100" y="322" width="96" height="84" rx="28" fill="#FF8A3D"/>
+    <rect x="125" y="350" width="16" height="28" rx="8" fill="#15181D"/>
+    <rect x="155" y="350" width="16" height="28" rx="8" fill="#15181D"/>
+  </g>
+
+  <!-- Work bots (cool) -->
+  <g>
+    <rect x="316" y="106" width="96" height="84" rx="28" fill="#3FA9F5"/>
+    <rect x="341" y="134" width="16" height="28" rx="8" fill="#15181D"/>
+    <rect x="371" y="134" width="16" height="28" rx="8" fill="#15181D"/>
+    <rect x="316" y="322" width="96" height="84" rx="28" fill="#3FA9F5"/>
+    <rect x="341" y="350" width="16" height="28" rx="8" fill="#15181D"/>
+    <rect x="371" y="350" width="16" height="28" rx="8" fill="#15181D"/>
+  </g>
+
+  <!-- Orchestrator hub -->
+  <circle cx="256" cy="292" r="54" fill="#15181D"/>
+  <circle cx="256" cy="292" r="44" fill="#F2F4F7"/>
+  <circle cx="256" cy="292" r="14" fill="#15181D"/>
+</svg>
