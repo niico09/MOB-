@@ -52,6 +52,11 @@ func (a *App) newSession(f *flagSet, path, providerFlag, modelFlag string, noGlo
 	if err != nil {
 		return nil, err
 	}
+	return a.sessionFor(f, res, providerFlag, modelFlag)
+}
+
+// sessionFor builds a chat session for an already resolved bot.
+func (a *App) sessionFor(f *flagSet, res bot.Resolution, providerFlag, modelFlag string) (*chat.Session, error) {
 	p, err := provider.New(firstNonEmpty(providerFlag, res.Provider, provider.Default), a.Runner)
 	if err != nil {
 		return nil, err

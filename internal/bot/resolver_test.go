@@ -238,3 +238,27 @@ func TestResolveProviderAndModelNearestWins(t *testing.T) {
 		t.Errorf("a provider = %q, want claude", a.Provider)
 	}
 }
+
+func TestResolveAllowFromAccumulatesAlongChain(t *testing.T) {
+	fsys := fstest.MapFS{
+		"mob.toml":                 file("allow_from = [\"personales/root\"]\n"),
+		"trabajo/mob.toml":         file("allow_from = [\"personales/a\"]\n"),
+		"trabajo/DUCE/mob.toml":    file("allow_from = [\"personales/a\", \"personales/b\"]\n"),
+		"trabajo/DUCE/BE/index.md": file("x"),
+	}
+	tree, err := bot.Scan(fsys)
+	if err != nil {
+		t.Fatal(err)
+	}
+	r, _ := bot.NewResolver(tree, bot.GlobalScope{})
+	res, _ := r.Resolve("trabajo/DUCE/BE", bot.Options{})
+	want := []string{"personales/a", "personales/b", "personales/root"}
+	if len(res.AllowFrom) != len(want) {
+		t.Fatalf("allow_from = %v, want %v", res.AllowFrom, want)
+	}
+	for i := range want {
+		if res.AllowFrom[i] != want[i] {
+			t.Fatalf("allow_from = %v, want %v", res.AllowFrom, want)
+		}
+	}
+}

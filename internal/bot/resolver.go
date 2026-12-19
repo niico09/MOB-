@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"io/fs"
 	"path"
+	"sort"
 	"strings"
 )
 
@@ -71,6 +72,7 @@ func (r *Resolver) Resolve(botPath string, opts Options) (Resolution, error) {
 		Skills:        r.skills(node, chain, inherit),
 		Provider:      nearest(chain, r.tree.root, func(c Config) string { return c.Provider }),
 		Model:         nearest(chain, r.tree.root, func(c Config) string { return c.Model }),
+		AllowFrom:     allowFrom(chain, r.tree.root),
 		MCP:           mcp(chain, r.tree.root),
 	}, nil
 }
@@ -168,4 +170,24 @@ func nearest(chain []*Node, root Config, field func(Config) string) string {
 		}
 	}
 	return field(root)
+}
+
+// allowFrom returns the sorted union of allow_from rules along the chain
+// and the root config.
+func allowFrom(chain []*Node, root Config) []string {
+	set := map[string]bool{}
+	for _, n := range chain {
+		for _, p := range n.Config.AllowFrom {
+			set[p] = true
+		}
+	}
+	for _, p := range root.AllowFrom {
+		set[p] = true
+	}
+	out := make([]string, 0, len(set))
+	for p := range set {
+		out = append(out, p)
+	}
+	sort.Strings(out)
+	return out
 }

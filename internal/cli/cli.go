@@ -39,6 +39,8 @@ var commands = map[string]command{
 	"tree":    {"tree [--root dir]                         list every bot", runTree},
 	"resolve": {"resolve <bot> [--json] [--no-global]       show a bot's context, skills and MCP", runResolve},
 	"chat":    {"chat <bot> [message] [--provider p] [--model m] [--no-global]\n                                            talk to a bot (REPL without message)", runChat},
+	"send":    {"send <from> <to> <message> [--intent i] [--trace id]\n                                            message another bot and print its reply", runSend},
+	"log":     {"log [--trace id] [--bot path] [--json]     show the bot message trace (.mob/bus.jsonl)", runLog},
 }
 
 func usage() string {

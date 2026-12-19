@@ -92,6 +92,21 @@ args = []
 - **Contexto:** se compone de lo general a lo específico: global → ancestros → bot.
 - **`provider` / `model`:** flag de la CLI → `mob.toml` más cercano → raíz → `claude` por defecto.
 
+### Mensajería entre bots
+
+```bash
+mob send trabajo/DUCE/BE trabajo/DUCE/FE "¿cuándo deployamos?" --intent ask --trace t-1
+mob log --trace t-1          # o --bot <path>, --json
+```
+
+- Cada mensaje es un sobre `{id, trace_id, reply_to, from, to, intent, payload, status, error, time}` que se agrega a `.mob/bus.jsonl` (append-only), incluidos los denegados y fallidos.
+- El bot destinatario responde con su propio contexto y proveedor.
+- **Permisos:** dentro de una familia todo está permitido. Entre `personales` y `trabajo` se deniega por defecto; el **receptor** habilita remitentes en su `mob.toml` (las reglas se acumulan por la cadena de ancestros):
+
+```toml
+allow_from = ["personales/familia"]   # prefijo de path; "*" acepta cualquiera
+```
+
 ### Chat
 
 `mob chat` arma un system prompt con la identidad del bot, su contexto y el índice de skills, y ejecuta la CLI elegida con la raíz del proyecto como directorio de trabajo (así el modelo puede leer las skills). El historial de la conversación viaja dentro de cada prompt, por lo que funciona igual con cualquier CLI. Cada CLI usa su propia sesión/autenticación: MOB nunca lee ni guarda credenciales.
