@@ -558,6 +558,34 @@ func TestBadJSONBodyLimitMethodsAndStaticFiles(t *testing.T) {
 	}
 }
 
+func TestWebUIUsesMOBIconAndLoader(t *testing.T) {
+	f := newFixture(t, true)
+	h := newHandler(t, f)
+
+	rec := perform(t, h, http.MethodGet, "/", nil)
+	index := rec.Body.String()
+	for _, want := range []string{
+		`<link rel="icon" href="/static/mob-icon.svg" type="image/svg+xml">`,
+		`<img class="brand-glyph" src="/static/mob-icon.svg" width="28" height="28" alt="">`,
+	} {
+		if rec.Code != http.StatusOK || !strings.Contains(index, want) {
+			t.Errorf("GET / missing %q (status %d)", want, rec.Code)
+		}
+	}
+
+	rec = perform(t, h, http.MethodGet, "/static/app.js", nil)
+	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), "/static/mob-loading.svg") {
+		t.Errorf("GET /static/app.js must reference the animated loader (status %d)", rec.Code)
+	}
+
+	for _, path := range []string{"/static/mob-icon.svg", "/static/mob-icon-mono.svg", "/static/mob-loading.svg"} {
+		rec = perform(t, h, http.MethodGet, path, nil)
+		if rec.Code != http.StatusOK || !strings.Contains(rec.Header().Get("Content-Type"), "image/svg+xml") || rec.Body.Len() == 0 {
+			t.Errorf("GET %s: status = %d, content-type = %q, bytes = %d", path, rec.Code, rec.Header().Get("Content-Type"), rec.Body.Len())
+		}
+	}
+}
+
 func containsArgPair(args []string, key, value string) bool {
 	for i := 0; i+1 < len(args); i++ {
 		if args[i] == key && args[i+1] == value {

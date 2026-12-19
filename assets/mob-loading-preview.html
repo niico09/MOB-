@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MOB — loader preview</title>
+<style>
+  :root {
+    --bg: oklch(97% 0.004 250);
+    --surface: oklch(100% 0 0);
+    --fg: oklch(22% 0.012 255);
+    --muted: oklch(50% 0.012 255);
+    --border: oklch(90% 0.006 255);
+    --dark-bg: oklch(15% 0.008 255);
+    --dark-muted: oklch(70% 0.01 255);
+    --dark-border: oklch(28% 0.012 255);
+    --font-display: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --font-body: system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font-body); }
+  header { padding: 48px 48px 28px; max-width: 900px; }
+  h1 { font-family: var(--font-display); font-size: 26px; margin: 0 0 8px; }
+  header p { margin: 0; color: var(--muted); line-height: 1.5; font-size: 15px; }
+  .grounds { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 0 48px 48px; }
+  .ground { border: 1px solid var(--border); border-radius: 16px; background: var(--surface); padding: 32px; }
+  .ground.dark { background: var(--dark-bg); border-color: var(--dark-border); }
+  h2 { font-family: var(--font-display); font-size: 12px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin: 0 0 24px; }
+  .dark h2, .dark figcaption { color: var(--dark-muted); }
+  .row { display: flex; align-items: flex-end; gap: 32px; flex-wrap: wrap; }
+  figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  figcaption { font-family: var(--font-display); font-size: 12px; color: var(--muted); }
+  @media (max-width: 860px) { .grounds { grid-template-columns: 1fr; padding: 0 20px 32px; } header { padding: 32px 20px 20px; } }
+</style>
+</head>
+<body>
+  <header data-od-id="loader-preview-header">
+    <h1 data-od-id="loader-preview-title">MOB — loader preview</h1>
+    <p>mob-loading.svg at 128 / 64 / 48 px, with the static icon alongside as the reduced-motion reference. 3 s loop: the warm signal reaches the hub, then the cool one; bots blink as the signal passes.</p>
+  </header>
+
+  <div class="grounds">
+    <section class="ground" data-od-id="loader-light">
+      <h2>On light</h2>
+      <div class="row">
+        <figure><img src="mob-loading.svg" width="128" height="128" alt="MOB loader at 128 px"><figcaption>128</figcaption></figure>
+        <figure><img src="mob-loading.svg" width="64" height="64" alt="MOB loader at 64 px"><figcaption>64</figcaption></figure>
+        <figure><img src="mob-loading.svg" width="48" height="48" alt="MOB loader at 48 px"><figcaption>48</figcaption></figure>
+        <figure><img src="mob-icon.svg" width="64" height="64" alt="Static MOB icon, reduced-motion state"><figcaption>static</figcaption></figure>
+      </div>
+    </section>
+
+    <section class="ground dark" data-od-id="loader-dark">
+      <h2>On dark</h2>
+      <div class="row">
+        <figure><img src="mob-loading.svg" width="128" height="128" alt="MOB loader at 128 px on dark"><figcaption>128</figcaption></figure>
+        <figure><img src="mob-loading.svg" width="64" height="64" alt="MOB loader at 64 px on dark"><figcaption>64</figcaption></figure>
+        <figure><img src="mob-loading.svg" width="48" height="48" alt="MOB loader at 48 px on dark"><figcaption>48</figcaption></figure>
+        <figure><img src="mob-icon.svg" width="64" height="64" alt="Static MOB icon on dark, reduced-motion state"><figcaption>static</figcaption></figure>
+      </div>
+    </section>
+  </div>
+</body>
+</html>

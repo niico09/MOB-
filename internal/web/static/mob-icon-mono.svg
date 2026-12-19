@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-labelledby="mob-mono-title mob-mono-desc">
+  <title id="mob-mono-title">MOB — My Own Bots (monochrome)</title>
+  <desc id="mob-mono-desc">Single-colour mark: monogram M whose four end nodes are bot heads with two pill eyes, joined at a round orchestrator hub. Personal bots on the left are solid heads with cut-out eyes; work bots on the right are outlined heads with solid eyes, so both domains stay distinct without colour. Inherits currentColor.</desc>
+
+  <defs>
+    <mask id="mob-mono-cut">
+      <rect width="512" height="512" fill="#fff"/>
+      <!-- Personal bots: eyes cut out of solid heads -->
+      <rect x="125" y="134" width="16" height="28" rx="8" fill="#000"/>
+      <rect x="155" y="134" width="16" height="28" rx="8" fill="#000"/>
+      <rect x="125" y="350" width="16" height="28" rx="8" fill="#000"/>
+      <rect x="155" y="350" width="16" height="28" rx="8" fill="#000"/>
+      <!-- Work bots: hollow heads with solid eyes -->
+      <rect x="332" y="122" width="64" height="52" rx="14" fill="#000"/>
+      <rect x="341" y="134" width="16" height="28" rx="8" fill="#fff"/>
+      <rect x="371" y="134" width="16" height="28" rx="8" fill="#fff"/>
+      <rect x="332" y="338" width="64" height="52" rx="14" fill="#000"/>
+      <rect x="341" y="350" width="16" height="28" rx="8" fill="#fff"/>
+      <rect x="371" y="350" width="16" height="28" rx="8" fill="#fff"/>
+      <!-- Hub separation gap and port -->
+      <circle cx="256" cy="292" r="54" fill="#000"/>
+      <circle cx="256" cy="292" r="44" fill="#fff"/>
+      <circle cx="256" cy="292" r="14" fill="#000"/>
+    </mask>
+  </defs>
+
+  <g fill="currentColor" mask="url(#mob-mono-cut)">
+    <path d="M148 364 V148 L256 292 L364 148 V364" fill="none" stroke="currentColor" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="100" y="106" width="96" height="84" rx="28"/>
+    <rect x="100" y="322" width="96" height="84" rx="28"/>
+    <rect x="316" y="106" width="96" height="84" rx="28"/>
+    <rect x="316" y="322" width="96" height="84" rx="28"/>
+    <circle cx="256" cy="292" r="44"/>
+  </g>
+</svg>
