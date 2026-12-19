@@ -159,6 +159,7 @@ func newHandler(t *testing.T, f fixture) http.Handler {
 func perform(t *testing.T, h http.Handler, method, target string, body []byte) *httptest.ResponseRecorder {
 	t.Helper()
 	req := httptest.NewRequest(method, target, bytes.NewReader(body))
+	req.Host = "127.0.0.1:7788"
 	if body != nil {
 		req.Header.Set("Content-Type", "application/json")
 	}
@@ -576,6 +577,45 @@ func (w *readyWriter) String() string {
 	w.mu.Lock()
 	defer w.mu.Unlock()
 	return w.buf.String()
+}
+
+func TestGuardRejectsCrossSiteRebindingAndNonJSON(t *testing.T) {
+	f := newFixture(t, true)
+	h := newHandler(t, f)
+	post := func(mutate func(r *http.Request)) int {
+		req := httptest.NewRequest(http.MethodPost, "/api/chat/reset", strings.NewReader(`{"bot":"personales/familia"}`))
+		req.Host = "127.0.0.1:7788"
+		req.Header.Set("Content-Type", "application/json")
+		mutate(req)
+		rec := httptest.NewRecorder()
+		h.ServeHTTP(rec, req)
+		return rec.Code
+	}
+	cases := []struct {
+		name   string
+		mutate func(r *http.Request)
+		want   int
+	}{
+		{"foreign host", func(r *http.Request) { r.Host = "evil.example:7788" }, http.StatusForbidden},
+		{"cross origin", func(r *http.Request) { r.Header.Set("Origin", "https://evil.example") }, http.StatusForbidden},
+		{"cross-site fetch", func(r *http.Request) { r.Header.Set("Sec-Fetch-Site", "cross-site") }, http.StatusForbidden},
+		{"text/plain body", func(r *http.Request) { r.Header.Set("Content-Type", "text/plain") }, http.StatusBadRequest},
+		{"same-origin JSON", func(r *http.Request) {}, http.StatusOK},
+	}
+	for _, tc := range cases {
+		if got := post(tc.mutate); got != tc.want {
+			t.Fatalf("%s: status = %d, want %d", tc.name, got, tc.want)
+		}
+	}
+}
+
+func TestProjectAddRejectsMissingRepo(t *testing.T) {
+	f := newFixture(t, true)
+	h := newHandler(t, f)
+	body := callJSON(t, h, http.MethodPost, "/api/projects", map[string]any{"bot": "trabajo/OTRO", "kind": "existing", "repo": "  "}, http.StatusBadRequest)
+	if !strings.Contains(string(body), "repo is required") {
+		t.Fatalf("missing repo error = %s", body)
+	}
 }
 
 func TestServePrintsURLAndShutsDownOnCancel(t *testing.T) {
