@@ -2,11 +2,24 @@
 package main
 
 import (
+	"context"
 	"os"
+	"os/signal"
 
 	"mob/internal/cli"
+	"mob/internal/provider"
 )
 
 func main() {
-	os.Exit(cli.Run(os.Args[1:], os.Stdout, os.Stderr, os.Getenv))
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
+	app := &cli.App{
+		Stdin:  os.Stdin,
+		Stdout: os.Stdout,
+		Stderr: os.Stderr,
+		Getenv: os.Getenv,
+		Runner: provider.ExecRunner{},
+	}
+	code := app.Run(ctx, os.Args[1:])
+	stop()
+	os.Exit(code)
 }

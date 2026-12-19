@@ -216,3 +216,25 @@ func TestResolveWithoutGlobalDir(t *testing.T) {
 		t.Fatalf("context = %+v, want only familia", res.Context)
 	}
 }
+
+func TestResolveProviderAndModelNearestWins(t *testing.T) {
+	fsys := fstest.MapFS{
+		"mob.toml":              file("provider = \"claude\"\nmodel = \"root-model\"\n"),
+		"trabajo/DUCE/mob.toml": file("provider = \"codex\"\n"),
+		"trabajo/DUCE/BE/x.md":  file("x"),
+		"personales/a/index.md": file("a"),
+	}
+	tree, err := bot.Scan(fsys)
+	if err != nil {
+		t.Fatal(err)
+	}
+	r, _ := bot.NewResolver(tree, bot.GlobalScope{})
+	be, _ := r.Resolve("trabajo/DUCE/BE", bot.Options{})
+	if be.Provider != "codex" || be.Model != "root-model" {
+		t.Errorf("BE provider/model = %q/%q, want codex/root-model", be.Provider, be.Model)
+	}
+	a, _ := r.Resolve("personales/a", bot.Options{})
+	if a.Provider != "claude" {
+		t.Errorf("a provider = %q, want claude", a.Provider)
+	}
+}

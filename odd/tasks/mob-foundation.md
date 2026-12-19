@@ -17,8 +17,8 @@ Branch: feat/mob-foundation · Delivery: ask-on-risk · Test runner: `go test ./
 - S12 (later). TUI.
 
 ## Tasks
-- T1 [S3-S8] inline — tree scanning + resolver + CLI — done (RED bot pkg observed; 13 tests green; smoke OK)
-- T2 [S2,S9] inline — providers over CLIs + chat — pending
+- T1 [S3-S8] inline — tree scanning + resolver + CLI — done, commit 5742a7c, PR #1 (RED bot pkg observed; 13 tests green; smoke OK)
+- T2 [S2,S9] inline — providers over CLIs + chat — done (RED provider/chat/bot observed; 30 tests green; real claude smoke OK)
 - T3 [S10] — bus — pending
 - T4 [S11] — work projects — pending
 - T5 [S12] — TUI — pending
@@ -27,3 +27,6 @@ Branch: feat/mob-foundation · Delivery: ask-on-risk · Test runner: `go test ./
 - L1 (2026-12-18) "analiza el README.md de este proyecto para debatir, armar un plan de ejecucion y llevarlo a cabo. Si o si quiero armarlo en GO y RUST"
 - L2 (2026-12-18) "1. no es GO y RUST. en realidad es Go o RUST, cualquiera de esos 2. 2. Usar CLI" → Go chosen (process orchestration, MCP Go SDK, Bubbletea).
 - L3 (2026-12-18) T1 done: internal/bot (Scan, Resolver), internal/cli (tree, resolve), README conventions. Next: T2 providers over CLIs.
+- L4 (2026-12-18) "por cada T, crea el PR" → one PR per task, stacked to main (each T branches from the previous). T1 → PR #1 (~1030 authored lines, size:exception noted).
+- L5 (2026-12-18) "segui haste el ultimo T sin mi permiso, te apruebo ahoa" → continue T2..T5 autonomously, one PR per T; design decisions recorded here as assumptions.
+- L6 (2026-12-18) T2: provider registry over CLIs (claude via stdin + --append-system-prompt; codex/opencode with combined prompt), chat.Session with in-prompt history, cli.App with per-command flags. MCP is resolved but not yet passed to CLIs (assumption: deferred).

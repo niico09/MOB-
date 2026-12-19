@@ -78,6 +78,8 @@ MOB está escrito en Go. Los LLM se usan a través de sus CLIs oficiales (`claud
 ```toml
 # mob.toml
 inherit_global = false   # toggle de herencia global (por defecto: true)
+provider = "codex"       # claude | codex | opencode (por defecto: claude)
+model = "gpt-5"          # opcional; se pasa tal cual a la CLI
 
 [[mcp]]
 name = "gcal"
@@ -88,6 +90,11 @@ args = []
 ### Precedencia
 
 - **Contexto:** se compone de lo general a lo específico: global → ancestros → bot.
+- **`provider` / `model`:** flag de la CLI → `mob.toml` más cercano → raíz → `claude` por defecto.
+
+### Chat
+
+`mob chat` arma un system prompt con la identidad del bot, su contexto y el índice de skills, y ejecuta la CLI elegida con la raíz del proyecto como directorio de trabajo (así el modelo puede leer las skills). El historial de la conversación viaja dentro de cada prompt, por lo que funciona igual con cualquier CLI. Cada CLI usa su propia sesión/autenticación: MOB nunca lee ni guarda credenciales.
 - **Skills y MCP con el mismo nombre:** gana el más cercano: bot → ancestros → compartidas → global.
 - **`inherit_global`:** gana el `mob.toml` más cercano; `--no-global` lo desactiva siempre.
 
@@ -98,6 +105,8 @@ go build -o mob ./cmd/mob
 mob tree --root .                                   # lista los bots
 mob resolve personales/familia/ingresos             # contexto, skills y MCP efectivos
 mob resolve trabajo/DUCE/BE --json --no-global
+mob chat personales/familia "¿qué tenemos esta semana?"   # una consulta
+mob chat trabajo/DUCE/BE --provider codex                  # REPL (/exit o Ctrl-D para salir)
 go test ./...
 ```
 
