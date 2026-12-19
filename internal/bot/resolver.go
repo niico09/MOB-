@@ -69,6 +69,8 @@ func (r *Resolver) Resolve(botPath string, opts Options) (Resolution, error) {
 		InheritGlobal: inherit,
 		Context:       r.context(chain, inherit),
 		Skills:        r.skills(node, chain, inherit),
+		Provider:      nearest(chain, r.tree.root, func(c Config) string { return c.Provider }),
+		Model:         nearest(chain, r.tree.root, func(c Config) string { return c.Model }),
 		MCP:           mcp(chain, r.tree.root),
 	}, nil
 }
@@ -155,4 +157,15 @@ func mcp(chain []*Node, root Config) []MCPServer {
 		}
 	}
 	return out
+}
+
+// nearest returns the first non-empty value of field along the chain,
+// falling back to the root config.
+func nearest(chain []*Node, root Config, field func(Config) string) string {
+	for _, n := range chain {
+		if v := field(n.Config); v != "" {
+			return v
+		}
+	}
+	return field(root)
 }

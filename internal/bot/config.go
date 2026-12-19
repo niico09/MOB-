@@ -15,6 +15,8 @@ const ConfigFile = "mob.toml"
 // Config is the content of a mob.toml file. Unset fields inherit from ancestors.
 type Config struct {
 	InheritGlobal *bool       `toml:"inherit_global"`
+	Provider      string      `toml:"provider"`
+	Model         string      `toml:"model"`
 	MCP           []MCPServer `toml:"mcp"`
 }
 

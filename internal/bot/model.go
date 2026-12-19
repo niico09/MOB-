@@ -65,6 +65,8 @@ type Resolution struct {
 	Bot           string         `json:"bot"`
 	Family        Family         `json:"family"`
 	InheritGlobal bool           `json:"inherit_global"`
+	Provider      string         `json:"provider,omitempty"`
+	Model         string         `json:"model,omitempty"`
 	Context       []ContextLayer `json:"context"`
 	Skills        []Skill        `json:"skills"`
 	MCP           []MCPServer    `json:"mcp"`
