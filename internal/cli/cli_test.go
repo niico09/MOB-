@@ -142,6 +142,17 @@ func TestUsageErrors(t *testing.T) {
 	}
 }
 
+func TestWebCommandAppearsInUsage(t *testing.T) {
+	code, _, errOut := run(t, nil)
+	if code != 2 || !strings.Contains(errOut, "web [--root dir] [--addr host:port]") || !strings.Contains(errOut, "serve the local web UI") {
+		t.Fatalf("web command missing from usage: code=%d stderr=%q", code, errOut)
+	}
+	code, _, errOut = run(t, nil, "web", "unexpected")
+	if code != 2 || !strings.Contains(errOut, "usage: mob") {
+		t.Fatalf("web positional argument: code=%d stderr=%q", code, errOut)
+	}
+}
+
 func chatTree(t *testing.T) string {
 	return writeTree(t, map[string]string{
 		"mob.toml":                    "provider = \"codex\"\n",

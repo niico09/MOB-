@@ -101,6 +101,21 @@ mob ui
 - **Izquierda:** el árbol de bots. **Derecha:** proveedor, contexto, skills, MCP y, si es un proyecto, su **equipo**: `dev → worker`, `qa → gate`, `tst → gate`, con repo y rama base.
 - `enter` abre el chat con el bot, `l` muestra su log de mensajes, `a` arma el equipo con herdr-flow (siempre muestra el plan en dry-run y pide `y` para confirmar), `q` sale.
 
+### Interfaz web
+
+```bash
+mob web [--root dir] [--addr host:port]     # por defecto 127.0.0.1:7788
+```
+
+Sirve una consola local (bind a `127.0.0.1`) con HTML, CSS y JS embebidos en el binario (`internal/web/static`), sin CDN ni fuentes externas, y una API JSON sobre los mismos paquetes que usa la CLI:
+
+- **Bots:** árbol colapsable de `personales/` y `trabajo/`; el detalle resuelve contexto por capas, skills con su origen, MCP, herencia global (con simulación de `--no-global`), `allow_from` y proveedor/modelo.
+- **Chat:** conversación con el bot a través de su CLI (`claude`, `codex` u `opencode`); la sesión vive en memoria del servidor y el historial viaja en cada prompt.
+- **Workers:** si el bot es un proyecto muestra su configuración (`kind`, repo, rama base, workers), la entrada para `herdr-flow` y ejecuta `arm` con cantidad de worktrees, rama y dry-run.
+- **Mensajes entre bots:** lee `.mob/bus.jsonl`, agrupa por trace y envía mensajes entre bots (el receptor responde con su propio proveedor).
+- **Alcance global:** `~/.config/mob` (`index.md` y skills), skills compartidas y proveedores disponibles en `PATH`.
+- **Nuevo proyecto:** alta equivalente a `mob project add` (existente o greenfield, repo, flow key, rama base y workers).
+
 ### Proyectos de trabajo
 
 ```bash
@@ -151,6 +166,6 @@ go test ./...
 
 ## Preguntas abiertas / Próximos pasos
 
-- **Diseño de interfaz (UI):** primera versión en `mob ui`; pendiente: elegir la cantidad de worktrees en paralelo desde la UI (hoy sólo por CLI con `--worktrees`).
+- **Diseño de interfaz (UI):** `mob ui` (terminal) y `mob web` (consola local con arm de worktrees en paralelo desde el panel de workers); pendiente: editar `mob.toml` desde la UI y listar worktrees existentes.
 - **Protocolo de mensajería entre bots:** formato de mensajes, permisos entre familias (`personales` ↔ `trabajo`) y trazabilidad.
 - **Resolución de contexto y skills:** orden de precedencia entre `index.md` locales, skills del proyecto y preferencias globales opcionales.
