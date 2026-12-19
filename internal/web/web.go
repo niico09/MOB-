@@ -44,7 +44,7 @@ type server struct {
 	runner    process.Runner
 	lookPath  func(string) (string, error)
 	globalDir string
-	log       *bus.JSONLLog
+	log       *lockedLog
 	index     []byte
 
 	sessionsMu sync.Mutex
@@ -90,7 +90,7 @@ func Handler(d Deps) (http.Handler, error) {
 		runner:    d.Runner,
 		lookPath:  d.LookPath,
 		globalDir: globalDir,
-		log:       bus.NewJSONLLog(filepath.Join(root, filepath.FromSlash(bus.LogPath))),
+		log:       &lockedLog{log: bus.NewJSONLLog(filepath.Join(root, filepath.FromSlash(bus.LogPath)))},
 		index:     index,
 		sessions:  map[sessionKey]*sessionEntry{},
 	}
@@ -156,6 +156,25 @@ func (s *server) handleStatic(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	http.ServeContent(w, r, "index.html", time.Time{}, bytes.NewReader(s.index))
+}
+
+// lockedLog keeps each log read or append exclusive, so a reader never
+// observes a partial JSONL append while a delivery holds no lock itself.
+type lockedLog struct {
+	mu  sync.RWMutex
+	log *bus.JSONLLog
+}
+
+func (l *lockedLog) Append(e bus.Envelope) error {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	return l.log.Append(e)
+}
+
+func (l *lockedLog) Read(f bus.Filter) ([]bus.Envelope, error) {
+	l.mu.RLock()
+	defer l.mu.RUnlock()
+	return l.log.Read(f)
 }
 
 // Serve listens on addr, prints its URL once, and serves until ctx is done.
