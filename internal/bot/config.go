@@ -17,6 +17,7 @@ type Config struct {
 	InheritGlobal *bool       `toml:"inherit_global"`
 	Provider      string      `toml:"provider"`
 	Model         string      `toml:"model"`
+	AllowFrom     []string    `toml:"allow_from"`
 	MCP           []MCPServer `toml:"mcp"`
 }
 

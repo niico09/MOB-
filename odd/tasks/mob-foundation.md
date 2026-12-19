@@ -19,7 +19,7 @@ Branch: feat/mob-foundation · Delivery: ask-on-risk · Test runner: `go test ./
 ## Tasks
 - T1 [S3-S8] inline — tree scanning + resolver + CLI — done, commit 5742a7c, PR #1 (RED bot pkg observed; 13 tests green; smoke OK)
 - T2 [S2,S9] inline — providers over CLIs + chat — done (RED provider/chat/bot observed; 30 tests green; real claude smoke OK)
-- T3 [S10] — bus — pending
+- T3 [S10] inline — bus — done (RED bot/bus observed; 44 tests green)
 - T4 [S11] — work projects — pending
 - T5 [S12] — TUI — pending
 
@@ -30,3 +30,4 @@ Branch: feat/mob-foundation · Delivery: ask-on-risk · Test runner: `go test ./
 - L4 (2026-12-18) "por cada T, crea el PR" → one PR per task, stacked to main (each T branches from the previous). T1 → PR #1 (~1030 authored lines, size:exception noted).
 - L5 (2026-12-18) "segui haste el ultimo T sin mi permiso, te apruebo ahoa" → continue T2..T5 autonomously, one PR per T; design decisions recorded here as assumptions.
 - L6 (2026-12-18) T2: provider registry over CLIs (claude via stdin + --append-system-prompt; codex/opencode with combined prompt), chat.Session with in-prompt history, cli.App with per-command flags. MCP is resolved but not yet passed to CLIs (assumption: deferred).
+- L7 (2026-12-18) T3 assumptions: receiver-side allow_from (prefix or "*", accumulated along chain); envelopes logged to .mob/bus.jsonl including denied/failed; receiver answers through its own provider via chat session. Bots invoking `mob send` from inside an LLM turn is deferred.

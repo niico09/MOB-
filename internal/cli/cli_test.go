@@ -250,3 +250,59 @@ func containsSeq(args []string, a, b string) bool {
 	}
 	return false
 }
+
+func busTree(t *testing.T) string {
+	return writeTree(t, map[string]string{
+		"personales/familia/index.md": "fam",
+		"trabajo/DUCE/BE/index.md":    "be ctx",
+		"trabajo/DUCE/FE/index.md":    "fe ctx",
+	})
+}
+
+func TestSendDeliversThroughReceiverAndLogs(t *testing.T) {
+	root := busTree(t)
+	env := map[string]string{"MOB_GLOBAL_DIR": t.TempDir()}
+	r := &fakeRunner{answers: []string{"deploy at 5"}}
+	code, out, errOut := harness{env: env, runner: r}.
+		run("send", "--root", root, "trabajo/DUCE/BE", "trabajo/DUCE/FE", "when", "deploy?", "--trace", "t-9")
+	if code != 0 {
+		t.Fatalf("exit %d: %s", code, errOut)
+	}
+	if strings.TrimSpace(out) != "deploy at 5" || !strings.Contains(errOut, "trace: t-9") {
+		t.Fatalf("stdout=%q stderr=%q", out, errOut)
+	}
+	c := r.cmds[0]
+	if !strings.Contains(c.Args[2], "fe ctx") || !strings.Contains(c.Stdin, `Message from bot "trabajo/DUCE/BE"`) || !strings.Contains(c.Stdin, "when deploy?") {
+		t.Errorf("receiver not used: %#v", c)
+	}
+
+	code, out, _ = harness{env: env}.run("log", "--root", root, "--trace", "t-9")
+	if code != 0 || strings.Count(out, "\n") != 2 || !strings.Contains(out, "delivered") || !strings.Contains(out, "reply") {
+		t.Fatalf("log: code=%d out=%q", code, out)
+	}
+	code, out, _ = harness{env: env}.run("log", "--root", root, "--json", "--bot", "personales/familia")
+	if code != 0 || out != "" {
+		t.Fatalf("log filter: code=%d out=%q", code, out)
+	}
+}
+
+func TestSendCrossFamilyDenied(t *testing.T) {
+	root := busTree(t)
+	env := map[string]string{"MOB_GLOBAL_DIR": t.TempDir()}
+	r := &fakeRunner{}
+	code, _, errOut := harness{env: env, runner: r}.run("send", "--root", root, "personales/familia", "trabajo/DUCE/BE", "hi")
+	if code != 1 || !strings.Contains(errOut, "message denied") || len(r.cmds) != 0 {
+		t.Fatalf("code=%d stderr=%q calls=%d", code, errOut, len(r.cmds))
+	}
+	_, out, _ := harness{env: env}.run("log", "--root", root, "--json")
+	if !strings.Contains(out, `"status":"denied"`) {
+		t.Fatalf("denied not logged: %q", out)
+	}
+}
+
+func TestSendUsage(t *testing.T) {
+	code, _, errOut := run(t, nil, "send", "a", "b")
+	if code != 2 || !strings.Contains(errOut, "usage: mob") {
+		t.Fatalf("code=%d stderr=%q", code, errOut)
+	}
+}

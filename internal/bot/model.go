@@ -62,12 +62,15 @@ type ContextLayer struct {
 
 // Resolution is the effective view of a bot after applying inheritance.
 type Resolution struct {
-	Bot           string         `json:"bot"`
-	Family        Family         `json:"family"`
-	InheritGlobal bool           `json:"inherit_global"`
-	Provider      string         `json:"provider,omitempty"`
-	Model         string         `json:"model,omitempty"`
-	Context       []ContextLayer `json:"context"`
-	Skills        []Skill        `json:"skills"`
-	MCP           []MCPServer    `json:"mcp"`
+	Bot           string `json:"bot"`
+	Family        Family `json:"family"`
+	InheritGlobal bool   `json:"inherit_global"`
+	Provider      string `json:"provider,omitempty"`
+	Model         string `json:"model,omitempty"`
+	// AllowFrom lists bot path prefixes ("*" for any) of other families
+	// allowed to message this bot. Rules accumulate along the chain.
+	AllowFrom []string       `json:"allow_from,omitempty"`
+	Context   []ContextLayer `json:"context"`
+	Skills    []Skill        `json:"skills"`
+	MCP       []MCPServer    `json:"mcp"`
 }
