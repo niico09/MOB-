@@ -4,13 +4,13 @@
 package provider
 
 import (
-	"bytes"
 	"context"
 	"errors"
 	"fmt"
-	"os/exec"
 	"sort"
 	"strings"
+
+	"mob/internal/process"
 )
 
 // Default is the provider used when no configuration selects one.
@@ -36,18 +36,11 @@ type Provider interface {
 	Ask(ctx context.Context, req Request) (string, error)
 }
 
-// Command is a process invocation.
-type Command struct {
-	Name  string
-	Args  []string
-	Dir   string
-	Stdin string
-}
-
-// Runner executes a Command and returns its stdout.
-type Runner interface {
-	Run(ctx context.Context, c Command) (string, error)
-}
+// Command and Runner are re-exported for readability at call sites.
+type (
+	Command = process.Command
+	Runner  = process.Runner
+)
 
 // builder turns a request into the command line of one CLI.
 type builder func(Request) Command
@@ -124,26 +117,4 @@ func combine(r Request) string {
 		return r.Prompt
 	}
 	return r.System + "\n\n---\n\n" + r.Prompt
-}
-
-// ExecRunner runs commands as real processes.
-type ExecRunner struct{}
-
-// Run executes c and returns stdout; stderr is included in errors.
-func (ExecRunner) Run(ctx context.Context, c Command) (string, error) {
-	cmd := exec.CommandContext(ctx, c.Name, c.Args...)
-	cmd.Dir = c.Dir
-	if c.Stdin != "" {
-		cmd.Stdin = strings.NewReader(c.Stdin)
-	}
-	var stdout, stderr bytes.Buffer
-	cmd.Stdout, cmd.Stderr = &stdout, &stderr
-	if err := cmd.Run(); err != nil {
-		msg := strings.TrimSpace(stderr.String())
-		if msg == "" {
-			return "", fmt.Errorf("run %s: %w", c.Name, err)
-		}
-		return "", fmt.Errorf("run %s: %w: %s", c.Name, err, msg)
-	}
-	return stdout.String(), nil
 }

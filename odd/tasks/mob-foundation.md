@@ -20,7 +20,7 @@ Branch: feat/mob-foundation · Delivery: ask-on-risk · Test runner: `go test ./
 - T1 [S3-S8] inline — tree scanning + resolver + CLI — done, commit 5742a7c, PR #1 (RED bot pkg observed; 13 tests green; smoke OK)
 - T2 [S2,S9] inline — providers over CLIs + chat — done (RED provider/chat/bot observed; 30 tests green; real claude smoke OK)
 - T3 [S10] inline — bus — done (RED bot/bus observed; 44 tests green)
-- T4 [S11] — work projects — pending
+- T4 [S11] inline — work projects — done (RED project observed; all tests green; real git smoke OK; real herdr-flow arm NOT run)
 - T5 [S12] — TUI — pending
 
 ## Log
@@ -31,3 +31,4 @@ Branch: feat/mob-foundation · Delivery: ask-on-risk · Test runner: `go test ./
 - L5 (2026-12-18) "segui haste el ultimo T sin mi permiso, te apruebo ahoa" → continue T2..T5 autonomously, one PR per T; design decisions recorded here as assumptions.
 - L6 (2026-12-18) T2: provider registry over CLIs (claude via stdin + --append-system-prompt; codex/opencode with combined prompt), chat.Session with in-prompt history, cli.App with per-command flags. MCP is resolved but not yet passed to CLIs (assumption: deferred).
 - L7 (2026-12-18) T3 assumptions: receiver-side allow_from (prefix or "*", accumulated along chain); envelopes logged to .mob/bus.jsonl including denied/failed; receiver answers through its own provider via chat session. Bots invoking `mob send` from inside an LLM turn is deferred.
+- L8 (2026-12-18) T4 assumptions: herdr-flow is the real tool (~/.local/bin/herdr-flow); MOB never edits ~/.config/herdr/flow.json, it prints the repos entry; first worker role = herdr-flow worker, rest = gates; parallel worktrees use <branch>-<n>. Refactor: process package owns Command/Runner/ExecRunner.
