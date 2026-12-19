@@ -338,8 +338,8 @@ func TestProjectAddFlowAndArm(t *testing.T) {
 	}
 
 	r.cmds = nil
-	code, _, errOut = h.run("project", "arm", "--root", root, "trabajo/CLANK/API", "--worktrees", "2", "--branch", "feat/x", "--dry-run")
-	if code != 0 || len(r.cmds) != 2 || r.cmds[1].Args[1] != "new-api@feat/x-2" || !strings.Contains(errOut, "$ herdr-flow arm") {
+	code, out, errOut = h.run("project", "arm", "--root", root, "trabajo/CLANK/API", "--worktrees", "2", "--branch", "feat/x", "--dry-run")
+	if code != 0 || len(r.cmds) != 2 || r.cmds[1].Args[1] != "new-api@feat/x-2" || !strings.Contains(out, "$ herdr-flow arm") {
 		t.Fatalf("arm: code=%d cmds=%#v stderr=%q", code, r.cmds, errOut)
 	}
 }

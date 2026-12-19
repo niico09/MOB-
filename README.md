@@ -92,6 +92,15 @@ args = []
 - **Contexto:** se compone de lo general a lo específico: global → ancestros → bot.
 - **`provider` / `model`:** flag de la CLI → `mob.toml` más cercano → raíz → `claude` por defecto.
 
+### Interfaz de terminal
+
+```bash
+mob ui
+```
+
+- **Izquierda:** el árbol de bots. **Derecha:** proveedor, contexto, skills, MCP y, si es un proyecto, su **equipo**: `dev → worker`, `qa → gate`, `tst → gate`, con repo y rama base.
+- `enter` abre el chat con el bot, `l` muestra su log de mensajes, `a` arma el equipo con herdr-flow (siempre muestra el plan en dry-run y pide `y` para confirmar), `q` sale.
+
 ### Proyectos de trabajo
 
 ```bash
@@ -142,6 +151,6 @@ go test ./...
 
 ## Preguntas abiertas / Próximos pasos
 
-- **Diseño de interfaz (UI):** definir cómo representar y operar de forma simple e intuitiva el setup por defecto de 3 workers y múltiples worktrees en paralelo.
+- **Diseño de interfaz (UI):** primera versión en `mob ui`; pendiente: elegir la cantidad de worktrees en paralelo desde la UI (hoy sólo por CLI con `--worktrees`).
 - **Protocolo de mensajería entre bots:** formato de mensajes, permisos entre familias (`personales` ↔ `trabajo`) y trazabilidad.
 - **Resolución de contexto y skills:** orden de precedencia entre `index.md` locales, skills del proyecto y preferencias globales opcionales.
