@@ -124,19 +124,28 @@ func runProjectArm(ctx context.Context, a *App, args []string) error {
 	if err != nil {
 		return err
 	}
-	cmds, err := project.ArmCommands(p, project.ArmOptions{Worktrees: *worktrees, Branch: *branch, DryRun: *dryRun})
+	out, err := a.armProject(ctx, p, project.ArmOptions{Worktrees: *worktrees, Branch: *branch, DryRun: *dryRun})
+	fmt.Fprint(a.Stdout, out)
+	return err
+}
+
+// armProject runs every herdr-flow arm command of p and returns the
+// commands and their output, stopping at the first failure.
+func (a *App) armProject(ctx context.Context, p project.Project, opts project.ArmOptions) (string, error) {
+	cmds, err := project.ArmCommands(p, opts)
 	if err != nil {
-		return err
+		return "", err
 	}
+	var b strings.Builder
 	for _, c := range cmds {
-		fmt.Fprintf(a.Stderr, "$ %s %s\n", c.Name, strings.Join(c.Args, " "))
+		fmt.Fprintf(&b, "$ %s %s\n", c.Name, strings.Join(c.Args, " "))
 		out, err := a.Runner.Run(ctx, c)
-		fmt.Fprint(a.Stdout, out)
+		b.WriteString(out)
 		if err != nil {
-			return err
+			return b.String(), err
 		}
 	}
-	return nil
+	return b.String(), nil
 }
 
 func (a *App) loadProject(f *flagSet, bot string) (project.Project, error) {
