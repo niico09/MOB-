@@ -118,8 +118,7 @@ func (s *server) handleProjects(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *server) expandRepo(repo string) (string, error) {
-	repo = strings.TrimSpace(repo)
-	if repo == "" {
+	if strings.TrimSpace(repo) == "" {
 		return "", errors.New("repo is required")
 	}
 	if repo == "~" || strings.HasPrefix(repo, "~/") {
