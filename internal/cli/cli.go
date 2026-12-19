@@ -44,7 +44,8 @@ var commands = map[string]command{
 	"project": {"project add <trabajo/bot> (--existing <repo> | --greenfield <repo>) [--key k] [--base b] [--workers dev,qa,tst]\n" +
 		"  project list | flow <bot> | arm <bot> [--worktrees n] [--branch b] [--dry-run]\n" +
 		"                                            manage work projects and their herdr-flow team", runProject},
-	"ui": {"ui [--root dir]                           open the terminal UI", runUI},
+	"ui":  {"ui [--root dir]                           open the terminal UI", runUI},
+	"web": {"web [--root dir] [--addr host:port]       serve the local web UI", runWeb},
 }
 
 func usage() string {

@@ -2,6 +2,7 @@ package bot_test
 
 import (
 	"errors"
+	"strings"
 	"testing"
 	"testing/fstest"
 
@@ -260,5 +261,25 @@ func TestResolveAllowFromAccumulatesAlongChain(t *testing.T) {
 		if res.AllowFrom[i] != want[i] {
 			t.Fatalf("allow_from = %v, want %v", res.AllowFrom, want)
 		}
+	}
+}
+
+func TestTreeSharedReturnsSharedSkills(t *testing.T) {
+	tree, err := bot.Scan(projectFS())
+	if err != nil {
+		t.Fatal(err)
+	}
+	shared := tree.Shared()
+	if len(shared) != 2 {
+		t.Fatalf("shared skills = %+v, want budget and summarize", shared)
+	}
+	for _, skill := range shared {
+		if skill.Source != bot.SourceShared || !strings.HasPrefix(skill.Path, "shared/skills/") {
+			t.Errorf("shared skill = %+v", skill)
+		}
+	}
+	shared[0].Name = "changed"
+	if tree.Shared()[0].Name == "changed" {
+		t.Fatal("Shared exposed the tree's internal slice")
 	}
 }

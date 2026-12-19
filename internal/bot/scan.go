@@ -29,6 +29,11 @@ func (t *Tree) Get(p string) (*Node, bool) {
 	return n, ok
 }
 
+// Shared returns a copy of the skills declared in shared/skills.
+func (t *Tree) Shared() []Skill {
+	return append([]Skill(nil), t.shared...)
+}
+
 // Nodes returns every bot sorted by path.
 func (t *Tree) Nodes() []*Node {
 	out := make([]*Node, 0, len(t.nodes))
