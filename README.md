@@ -1,1 +1,108 @@
-# MOB-
+# MOB — My Own Bots
+
+> Plataforma local de bots estilo Grok Bot corriendo en tu propia PC, impulsada con tus credenciales de **OpenCode Go**, **Claude** y **GPT**.
+
+## Visión
+
+Centralizar tus asistentes personales y de trabajo en un entorno propio, basado en archivos, con contexto jerárquico, skills reutilizables, integraciones vía MCP y orquestación de desarrollo sobre `herdr-flow` y `git worktrees`.
+
+## Principios clave
+
+- **Ejecución local con tus credenciales:** corre en tu PC usando proveedores configurables (`OpenCode Go`, `Claude`, `GPT`).
+- **Dos grandes familias:** separación clara entre `personales` y `trabajo`.
+- **Skills propias y compartidas:** cada bot puede definir sus propias skills locales y consumir skills compartidas.
+- **Herencia global opcional:** toggle/opción para incluir o excluir skills y preferencias globales definidas fuera del proyecto.
+- **Comunicación entre bots:** cualquier bot puede comunicarse con cualquier otro bot.
+- **Integraciones por MCP:** cada ámbito o bot puede declarar sus conectores MCP (por ejemplo, Google Calendar).
+
+## Estructura de ejemplo
+
+```text
+MOB/
+├── personales/
+│   └── familia/
+│       ├── index.md              # contexto compartido: integrantes, edades, etc.
+│       ├── ingresos/
+│       │   ├── tracking/
+│       │   │   └── skill.md
+│       │   └── ahorros/
+│       │       └── excel
+│       ├── estudios/
+│       ├── objetivos/
+│       └── [MCP: Google Calendar]
+└── trabajo/
+    ├── DUCE/
+    │   ├── deploys/
+    │   ├── evolutivos/
+    │   ├── BE/
+    │   │   └── skills/
+    │   └── FE/
+    │       └── skills/
+    └── CLANK/                    # misma estructura que DUCE
+```
+
+## Flujo de proyectos de trabajo
+
+### Alta de un proyecto nuevo
+Al agregar un proyecto dentro de `/trabajo`, MOB pregunta si se trata de:
+- **Proyecto existente** (importar repo/estructura actual), o
+- **Greenfield** (crear desde cero).
+
+### Setup por defecto de workers (`herdr-flow` + `worktrees`)
+Para cada repo o módulo de código se sugiere por defecto un equipo de **3 workers** coordinados con `herdr-flow`, pudiendo levantar **uno o más worktrees en paralelo**:
+
+```text
+DUCE/
+└── BE/
+    └── herdr-flow (1 o más worktrees)
+        ├── dev worker  → desarrollador
+        ├── qa worker   → QA
+        └── tst worker  → test
+```
+
+## Implementación (Go)
+
+MOB está escrito en Go. Los LLM se usan a través de sus CLIs oficiales (`claude`, `codex`, `opencode`), cada una con su propia autenticación.
+
+### Convenciones del árbol
+
+| Elemento | Ubicación |
+|---|---|
+| Bot | cualquier carpeta bajo `personales/` o `trabajo/` |
+| Contexto del bot | `<bot>/index.md` |
+| Skills locales | `<bot>/skills/<nombre>.md`, `<bot>/skills/<nombre>/skill.md` o `<bot>/<nombre>/skill.md` |
+| Skills compartidas | `shared/skills/` |
+| Ámbito global | `$MOB_GLOBAL_DIR` o `~/.config/mob` (`index.md` + `skills/`) |
+| Configuración | `mob.toml` en la raíz o en cualquier bot |
+
+```toml
+# mob.toml
+inherit_global = false   # toggle de herencia global (por defecto: true)
+
+[[mcp]]
+name = "gcal"
+command = "gcal-mcp"
+args = []
+```
+
+### Precedencia
+
+- **Contexto:** se compone de lo general a lo específico: global → ancestros → bot.
+- **Skills y MCP con el mismo nombre:** gana el más cercano: bot → ancestros → compartidas → global.
+- **`inherit_global`:** gana el `mob.toml` más cercano; `--no-global` lo desactiva siempre.
+
+### Uso
+
+```bash
+go build -o mob ./cmd/mob
+mob tree --root .                                   # lista los bots
+mob resolve personales/familia/ingresos             # contexto, skills y MCP efectivos
+mob resolve trabajo/DUCE/BE --json --no-global
+go test ./...
+```
+
+## Preguntas abiertas / Próximos pasos
+
+- **Diseño de interfaz (UI):** definir cómo representar y operar de forma simple e intuitiva el setup por defecto de 3 workers y múltiples worktrees en paralelo.
+- **Protocolo de mensajería entre bots:** formato de mensajes, permisos entre familias (`personales` ↔ `trabajo`) y trazabilidad.
+- **Resolución de contexto y skills:** orden de precedencia entre `index.md` locales, skills del proyecto y preferencias globales opcionales.
